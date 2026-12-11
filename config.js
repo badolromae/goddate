@@ -22,7 +22,7 @@ window.APP_CONFIG = {
   //    데모 데이터로 미리보기가 됩니다.
   firebase: {
     apiKey: "AIzaSyAypw8v_cwI0gnq4U08t9Ohn2u3kHLODhQ",
-    aauthDomain: "goddate-22f2d.firebaseapp.com",
+    authDomain: "goddate-22f2d.firebaseapp.com",
     projectId: "goddate-22f2d",
     storageBucket: "goddate-22f2d.firebasestorage.app",
     messagingSenderId: "77005464708",
