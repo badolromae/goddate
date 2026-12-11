@@ -53,7 +53,7 @@ h1{margin:0;text-align:center;font-family:var(--round);font-weight:400;font-size
 .tile:active{transform:translateY(4px);box-shadow:0 1px 0 var(--rose-soft)}
 .badge{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#fff}
 .badge svg{width:32px;height:32px}
-.b-notice{background:var(--c-notice)}.b-attend{background:var(--c-attend)}.b-pick{background:var(--c-pick)}
+.b-notice{background:var(--c-notice)}.b-attend{background:var(--c-attend)}.b-pick{background:var(--c-pick)}.b-write{background:#6A4C93}
 .tile b{display:block;font-family:var(--round);font-weight:400;font-size:24px;line-height:1.2;color:var(--ink)}
 .tile small{display:block;color:var(--muted);font-size:14px;margin-top:2px;word-break:keep-all}
 .go{width:34px;height:34px;border-radius:50%;background:var(--rose);color:#fff;display:grid;place-items:center}
@@ -109,10 +109,16 @@ h1{margin:0;text-align:center;font-family:var(--round);font-weight:400;font-size
         <span><b>선택 신청 관리</b><small>음료 주문 등 · 집계 인쇄</small></span>
         <span class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg></span>
       </a>
+
+      <a class="tile" href="../write/admin.html">
+        <span class="badge b-write"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/><path d="M14 7l3 3"/></svg></span>
+        <span><b>작성형 신청 관리</b><small>QR로 글 받기 · 차량번호 등</small></span>
+        <span class="go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg></span>
+      </a>
     </nav>
   </section>
 
-  <p class="foot">한 번 로그인하면 세 가지 관리 모두 같은 계정으로 이어서 쓸 수 있어요.<br>관리 화면에서 돌아올 때는 폰의 뒤로 가기를 누르세요.</p>
+  <p class="foot">한 번 로그인하면 네 가지 관리 모두 같은 계정으로 이어서 쓸 수 있어요.<br>관리 화면에서 돌아올 때는 폰의 뒤로 가기를 누르세요.</p>
 </main>
 <script>if('serviceWorker' in navigator){ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }</script>
 </body>

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#163327">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>작성형 신청 관리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../drink/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+.wrap{max-width:860px;margin:0 auto;padding:18px 16px 48px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.top .btns{display:flex;gap:6px;flex-wrap:wrap}
+.panel{padding:20px;margin-bottom:16px}
+.sec{font-family:var(--title);font-size:19px;margin:0}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sbtns{display:flex;gap:6px;flex-wrap:wrap}
+.sbtns button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:14px;font-weight:700}
+.login{max-width:400px;margin:12vh auto 0;padding:30px 24px;display:grid;gap:12px;text-align:center}
+.new{display:grid;gap:10px;margin-bottom:14px}
+.new .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.new .field{flex:1;min-width:0}
+.new .primary{width:auto;white-space:nowrap}
+.chk{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--green)}
+.slist{list-style:none;margin:0;padding:0}
+.slist button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:8px}
+.slist .t{font-family:var(--title);font-size:17px}
+.slist .d{font-size:13px;color:var(--muted);white-space:nowrap}
+.empty{padding:26px 8px;text-align:center;color:var(--muted)}
+.stage{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
+.qrbox{background:#fff;padding:12px;border-radius:16px;line-height:0;border:1px solid var(--line)}
+.qrbox img,.qrbox canvas{width:190px;height:190px}
+.titlein{width:100%;border:0;border-bottom:1.5px dashed var(--line);background:none;font-family:var(--title);font-size:clamp(22px,4vw,28px);padding:4px 0 6px}
+.titlein:focus{outline:none;border-bottom-color:var(--green2)}
+.datein{border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:#fff;color:var(--muted);margin:10px 0 10px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.acts button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-size:14px;font-weight:700}
+.url{font-size:13px;color:var(--muted);word-break:break-all;margin:8px 0 0}
+@media (max-width:600px){.stage{grid-template-columns:1fr;justify-items:center;text-align:center}.acts{justify-content:center}.qrbox img,.qrbox canvas{width:170px;height:170px}}
+.total{display:flex;align-items:baseline;gap:8px;margin-bottom:14px}
+.total b{font-family:var(--title);font-size:44px;line-height:1;color:var(--accent)}
+table.ol{width:100%;border-collapse:collapse;font-size:16px}
+table.ol th,table.ol td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+table.ol th{font-size:13px;color:var(--muted);font-weight:400;white-space:nowrap}
+table.ol td.nm{font-weight:700;white-space:nowrap}
+table.ol td.an{font-size:18px;font-weight:700;overflow-wrap:anywhere}
+/* 폰 폭: 한 줄에 칸이 다 들어가지 않으므로 '카드'처럼 위(번호·이름·시간·삭제) / 아래(답 크게)로 쌓습니다 */
+@media (max-width:600px){
+  table.ol thead{display:none}
+  table.ol,table.ol tbody{display:block}
+  table.ol tr{display:grid;grid-template-columns:auto 1fr auto auto;gap:4px 10px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line)}
+  table.ol td{border:0;padding:0}
+  td.no{grid-column:1}td.nm{grid-column:2}td.tm{grid-column:3}td.dl{grid-column:4}
+  td.an{grid-column:1/-1;grid-row:2;font-size:21px}
+  td.no{color:var(--muted);font-size:14px}
+}
+table.ol td.tm{color:var(--muted);white-space:nowrap;font-size:14px}
+.tscroll{overflow-x:auto}
+.del{background:none;border:0;color:var(--warn);font-size:13px}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.big{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#F7F3E8}
+.big h2{margin:0;font-family:var(--title);font-size:clamp(28px,5vw,52px);word-break:keep-all}
+.big .qrbox{padding:16px;border:0}
+.big .qrbox img,.big .qrbox canvas{width:min(62vw,52vh);height:min(62vw,52vh)}
+.big p{margin:0;font-size:clamp(16px,2.4vw,22px);opacity:.85}
+.big .x{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:16px}
+#printArea{display:none}
+@media (prefers-color-scheme:dark){
+  .slist button,.acts button,.sbtns button,.datein{background:#26372E;color:var(--ink)}
+  .qrbox{background:#fff}
+}
+@media print{
+  body::before{display:none!important}
+  body{background:#fff!important;color:#111!important;padding:0}
+  body > *:not(#printArea){display:none!important}
+  #printArea{display:block!important;font-family:var(--sans);color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact;max-width:186mm}
+  .pr-h{font-family:var(--title);font-size:20pt;margin:0}
+  .pr-s{font-size:10pt;color:#555;margin:2pt 0 12pt}
+  .pr-t{width:100%;max-width:184mm;border-collapse:collapse;font-size:11pt}
+  .pr-t th,.pr-t td{border:1px solid #999;padding:4pt 6pt;text-align:left}
+  .pr-t th{background:#EEF4EF}
+  .pr-t td.c{text-align:center}
+  .pr-t tr{break-inside:avoid}
+  .pq{width:210mm;height:296mm;box-sizing:border-box;padding:26mm 20mm 22mm;display:flex;flex-direction:column;align-items:center;text-align:center;
+      background:#163327 !important;color:#F7F3E8 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-after:avoid;overflow:hidden}
+  .pq-eye{margin:0;font-size:14pt;letter-spacing:.5em;padding-left:.5em;color:#F7F3E8 !important;opacity:.85}
+  .pq-title{font-family:var(--title);font-size:34pt;font-weight:700;line-height:1.25;margin:9mm 0 0;word-break:keep-all;max-width:165mm;color:#F7F3E8 !important}
+  .pq-date{margin:3mm 0 0;font-size:13pt;color:#CFE3D3 !important}
+  .pq-qr{margin:12mm 0 0;background:#fff !important;border-radius:9mm;padding:9mm;line-height:0}
+  .pq-qr img{display:none !important}
+  .pq-qr canvas{display:block !important;width:112mm !important;height:112mm !important}
+  .pq-how{margin:12mm 0 0;font-size:15pt;line-height:1.6;color:#F7F3E8 !important;word-break:keep-all}
+}
+</style>
+</head>
+<body>
+<p id="loading" style="text-align:center;padding:60px 0;color:#F7F3E8">불러오는 중…</p>
+
+<form class="card login" id="login" hidden onsubmit="return false">
+  <p class="muted" style="letter-spacing:.3em;font-size:12px;margin:0">WRITE</p>
+  <h1 style="font-size:26px">작성형 신청 관리</h1>
+  <p class="muted" style="margin:0">관리자 계정으로 로그인하세요.</p>
+  <input class="field" id="email" type="email" placeholder="이메일" autocomplete="username">
+  <input class="field" id="pw" type="password" placeholder="비밀번호" autocomplete="current-password">
+  <div id="loginMsg"></div>
+  <button class="primary" id="loginBtn">로그인</button>
+</form>
+
+<!-- 질문 목록 + 새로 만들기 -->
+<div class="wrap" id="home" hidden>
+  <div class="top">
+    <div class="brand"><svg viewBox="0 0 48 48" fill="none" stroke="#F7F3E8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17"/><path d="M16 31l1.4-5 9.6-9.6a2.2 2.2 0 013 3L20.4 29 16 31z"/></svg><div><small>WRITE</small><h1 style="font-size:22px">작성형 신청</h1></div></div>
+    <div class="btns"><a class="ghost" href="../manage/" style="text-decoration:none">관리 첫 화면</a><button class="ghost" id="logout">로그아웃</button></div>
+  </div>
+  <section class="card panel">
+    <div class="new">
+      <input class="field" id="newTitle" maxlength="60" placeholder="질문 (예: 차량번호 작성해주세요)">
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="newAskName"> 작성자 이름도 받기</label>
+        <button class="primary" id="create" style="margin-left:auto">만들기</button>
+      </div>
+    </div>
+    <ul class="slist" id="slist"></ul>
+  </section>
+</div>
+
+<!-- 질문 하나 -->
+<div class="wrap" id="sess" hidden>
+  <div class="top">
+    <button class="ghost" id="back">← 목록</button>
+    <div class="btns"><button class="ghost" id="toggle"></button></div>
+  </div>
+  <section class="card panel">
+    <div class="stage">
+      <div class="qrbox" id="qr"></div>
+      <div>
+        <input class="titlein" id="title" maxlength="60" placeholder="질문을 입력하세요" aria-label="질문">
+        <input type="date" class="datein" id="date" aria-label="날짜">
+        <label class="chk"><input type="checkbox" id="askName"> 작성자 이름도 받기</label>
+        <div class="acts">
+          <button id="full">QR 크게 띄우기</button>
+          <button id="printQr">🖨 QR 인쇄 (A4)</button>
+          <button id="copy">주소 복사</button>
+          <button id="remove" style="color:var(--warn)">삭제</button>
+        </div>
+        <p class="url" id="url"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card panel">
+    <div class="shead">
+      <h2 class="sec">받은 답</h2>
+      <div class="sbtns"><button id="printList">🖨 목록 인쇄</button><button id="csv">엑셀 저장 (CSV)</button></div>
+    </div>
+    <div class="total"><b id="count">0</b><span class="muted">명 작성 · <span id="state"></span></span></div>
+    <div class="tscroll"><table class="ol" id="olist"></table></div>
+    <p class="note" id="emptyNote" hidden>아직 작성한 사람이 없습니다. QR을 보여 주세요.</p>
+    <p class="note">글은 그대로(HTML 없이 글자로만) 보입니다. 답 하나가 틀렸다면 '삭제'로 지우면 그 사람이 다시 쓸 수 있습니다.</p>
+  </section>
+</div>
+
+<div class="big" id="big" hidden>
+  <button class="ghost x" id="closeBig">닫기</button>
+  <p style="letter-spacing:.35em;font-size:14px">WRITE</p>
+  <h2 id="bigTitle"></h2>
+  <div class="qrbox" id="bigQr"></div>
+  <p>폰 카메라로 QR을 찍고 → 적고 → 보내기</p>
+  <p id="bigCount" style="font-weight:700"></p>
+</div>
+
+<div id="printArea"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="../config.js"></script>
+<script type="module">
+import { createStore, isMock, clean, tsDate, LIMITS } from './data.js';
+const $ = s => document.querySelector(s);
+// 화면 조각 만들기: 사용자가 쓴 글은 항상 textContent로만 넣습니다(HTML이 실행되지 않음)
+const h = (tag, attrs, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) { if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else e.setAttribute(k, v); } kids.forEach(c => c != null && e.append(c)); return e; };
+let tt; const toast = (m, err) => { const t = $('#toast'); t.textContent = m; t.classList.toggle('err', !!err); t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2500); };
+const todayStr = () => new Date().toLocaleDateString('sv-SE');
+const fmtDate = d => d ? new Date(d + 'T00:00').toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }) : '';
+const fmtTime = v => { const d = tsDate(v); return d ? d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : ''; };
+const show = id => ['loading', 'login', 'home', 'sess'].forEach(x => $('#' + x).hidden = x !== id);
+const mockQ = isMock() ? '&mock=1' : '';
+const answerUrl = id => new URL('index.html?s=' + id + mockQ, location.href).href;
+
+let store;
+try { store = await createStore(); }
+catch (e) { document.body.replaceChildren(h('p', { style: 'padding:40px;text-align:center;color:#fff', text: '설정 파일(config.js)을 찾지 못했습니다. write 폴더가 goddate 저장소 안에 있는지 확인해 주세요.' })); throw e; }
+if (store.mock) document.title = '[미리보기] 작성형 신청 관리';
+
+/* ---------- 로그인 ---------- */
+$('#loginBtn').addEventListener('click', async () => {
+  $('#loginMsg').replaceChildren(); $('#loginBtn').disabled = true;
+  try { await store.login($('#email').value.trim(), $('#pw').value); }
+  catch (e) { $('#loginMsg').append(h('p', { class: 'msg warn', text: '이메일 또는 비밀번호가 맞지 않습니다.' })); }
+  $('#loginBtn').disabled = false;
+});
+$('#logout').addEventListener('click', () => store.logout());
+let unList = null, notStaff = false, user = null;
+store.onAuth(u => {
+  user = u; notStaff = false;
+  if (!u) { if (unList) { unList(); unList = null; } closeSess(); show('login'); return; }
+  if (!unList) {
+    unList = store.watchSessions(ss => {
+      const ul = $('#slist'); ul.replaceChildren();
+      if (!ss.length) { ul.append(h('li', { class: 'empty', text: '아직 만든 질문이 없습니다. 위에 질문을 적고 만들어 보세요.' })); return; }
+      ss.forEach(x => ul.append(h('li', {}, h('button', { 'data-id': x.id },
+        h('span', {}, h('span', { class: 't', text: x.title || '질문 없음' }), ' ',
+          h('span', { class: 'chip' + (x.open === false ? ' off' : ''), text: x.open === false ? '마감' : '받는 중' }),
+          x.askName ? h('span', { class: 'chip off', text: ' 이름 받음', style: 'margin-left:4px' }) : null),
+        h('span', { class: 'd', text: fmtDate(x.date) })))));
+    }, e => {
+      if (e && e.code === 'permission-denied') { notStaff = true; if (unList) { unList(); unList = null; } closeSess(); show('login'); $('#loginMsg').replaceChildren(h('p', { class: 'msg warn', text: '관리자 계정이 아닙니다. 관리자 계정으로 로그인해 주세요.' })); }
+      else toast('목록을 불러오지 못했습니다', true);
+    });
+  }
+  route();
+});
+
+/* ---------- 만들기 ---------- */
+$('#create').addEventListener('click', async () => {
+  const title = clean($('#newTitle').value);
+  if (!title) { toast('질문을 적어 주세요', true); $('#newTitle').focus(); return; }
+  if (title.length > LIMITS.title) { toast('질문은 ' + LIMITS.title + '자까지 쓸 수 있어요', true); return; }
+  $('#create').disabled = true;
+  try {
+    const id = await store.createSession({ title, askName: $('#newAskName').checked, date: todayStr() });
+    $('#newTitle').value = ''; location.hash = 's=' + id; toast('만들었습니다. QR을 보여 주세요');
+  } catch (e) { toast('만들지 못했습니다', true); }
+  $('#create').disabled = false;
+});
+$('#newTitle').addEventListener('keydown', e => { if (e.key === 'Enter') $('#create').click(); });
+$('#slist').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) location.hash = 's=' + b.dataset.id; });
+
+/* ---------- 질문 하나 ---------- */
+let cur = null, unS = null, unA = null, answers = [], titleTimer = null;
+function makeQR(el, size, url, dark, level) { el.replaceChildren(); if (!window.QRCode) { el.textContent = 'QR 오류(인터넷 확인)'; return; } new QRCode(el, { text: url, width: size, height: size, colorDark: dark || '#163327', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel[level || 'M'] }); }
+function openSess(id) {
+  if (cur && cur.id === id) return;
+  closeSess(); cur = { id }; answers = [];
+  makeQR($('#qr'), 190, answerUrl(id)); $('#url').textContent = answerUrl(id);
+  unS = store.watchSession(id, s => {
+    if (!s) { toast('삭제되었습니다', true); location.hash = ''; return; }
+    cur = s;
+    $('#askName').checked = !!cur.askName;
+    if (document.activeElement !== $('#title')) $('#title').value = cur.title || '';
+    if (document.activeElement !== $('#date')) $('#date').value = cur.date || '';
+    $('#bigTitle').textContent = cur.title || '작성하기';
+    $('#toggle').textContent = cur.open === false ? '다시 받기' : '마감하기';
+    $('#state').textContent = cur.open === false ? '마감됨' : '받는 중';
+    renderAnswers();
+  }, () => toast('불러오지 못했습니다', true));
+  unA = store.watchAnswers(id, l => { answers = l; renderAnswers(); }, () => toast('답 목록을 불러오지 못했습니다', true));
+  show('sess');
+}
+function closeSess() { if (unS) unS(); if (unA) unA(); unS = unA = null; cur = null; $('#big').hidden = true; }
+const sortedAnswers = () => [...answers].sort((a, b) => (tsDate(a.at) || 0) - (tsDate(b.at) || 0));
+function renderAnswers() {
+  if (!cur) return;
+  const N = !!cur.askName, list = sortedAnswers();
+  $('#count').textContent = list.length;
+  $('#bigCount').textContent = '지금까지 ' + list.length + '명 작성';
+  $('#emptyNote').hidden = list.length > 0;
+  const t = $('#olist'); t.replaceChildren();
+  if (!list.length) return;
+  t.append(h('thead', {}, h('tr', {}, h('th', { text: '번호' }), N ? h('th', { text: '이름' }) : null, h('th', { text: '답' }), h('th', { text: '시간' }), h('th'))),
+    h('tbody', {}, ...list.map((a, i) => h('tr', {}, h('td', { class: 'no', text: String(i + 1) }), N ? h('td', { class: 'nm', text: a.name || '' }) : null,
+      h('td', { class: 'an', text: a.answer || '' }), h('td', { class: 'tm', text: fmtTime(a.at) }), h('td', { class: 'dl' }, h('button', { class: 'del', 'data-del': a.id, text: '삭제' }))))));
+}
+$('#olist').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; const a = answers.find(x => x.id === b.dataset.del); if (!a) return;
+  if (confirm('"' + (a.name ? a.name + ' · ' : '') + a.answer + '" 답을 삭제할까요?')) store.deleteAnswer(cur.id, a.id).catch(() => toast('삭제하지 못했습니다', true)); });
+$('#title').addEventListener('input', () => { clearTimeout(titleTimer); const v = clean($('#title').value).slice(0, LIMITS.title); $('#bigTitle').textContent = v || '작성하기';
+  titleTimer = setTimeout(() => store.updateSession(cur.id, { title: v }).catch(() => toast('질문을 저장하지 못했습니다', true)), 600); });
+$('#date').addEventListener('change', e => { if (e.target.value) store.updateSession(cur.id, { date: e.target.value }).catch(() => toast('바꾸지 못했습니다', true)); });
+$('#askName').addEventListener('change', e => store.updateSession(cur.id, { askName: e.target.checked }).then(() => toast(e.target.checked ? '이제 이름도 받습니다' : '이름은 받지 않습니다')).catch(() => toast('바꾸지 못했습니다', true)));
+$('#toggle').addEventListener('click', () => store.updateSession(cur.id, { open: cur.open === false }).catch(() => toast('바꾸지 못했습니다', true)));
+$('#back').addEventListener('click', () => location.hash = '');
+$('#full').addEventListener('click', () => { $('#big').hidden = false; makeQR($('#bigQr'), 600, answerUrl(cur.id)); });
+$('#closeBig').addEventListener('click', () => $('#big').hidden = true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#big').hidden = true; });
+$('#copy').addEventListener('click', async () => { const u = answerUrl(cur.id); try { await navigator.clipboard.writeText(u); toast('주소를 복사했습니다'); } catch (e) { prompt('주소', u); } });
+$('#remove').addEventListener('click', async () => {
+  const t = prompt('이 질문과 받은 답이 모두 지워지고 되돌릴 수 없습니다.\n정말 지우려면 "삭제" 두 글자를 입력하세요.');
+  if (t === null) return; if (t.trim() !== '삭제') { toast('"삭제"를 정확히 입력해야 지워집니다', true); return; }
+  const id = cur.id;
+  try { location.hash = ''; await store.deleteSession(id); toast('삭제했습니다'); } catch (e) { toast('삭제하지 못했습니다', true); }
+});
+
+/* ---------- 인쇄 · CSV ---------- */
+let pageStyle = null;
+function printWith(nodes, page, after) {
+  $('#printArea').replaceChildren(...nodes);
+  if (pageStyle) pageStyle.remove();
+  pageStyle = document.createElement('style'); pageStyle.textContent = '@page{size:A4 portrait;margin:' + page + '}'; document.head.appendChild(pageStyle);
+  if (after) after();
+  setTimeout(() => window.print(), 700);   // 폰에서 인쇄 창이 뜨기 전에 내용이 비는 문제를 피하려고 잠깐 기다림
+}
+$('#printQr').addEventListener('click', () => {
+  const qr = h('div', { class: 'pq-qr' });
+  printWith([h('div', { class: 'pq' }, h('p', { class: 'pq-eye', text: 'WRITE' }), h('h1', { class: 'pq-title', text: cur.title || '작성하기' }),
+    cur.date ? h('p', { class: 'pq-date', text: fmtDate(cur.date) }) : null, qr, h('p', { class: 'pq-how', text: '폰 카메라로 QR을 찍고 → 적고 → 보내기' }))], '0',
+    () => makeQR(qr, 900, answerUrl(cur.id), '#163327', 'H'));
+});
+$('#printList').addEventListener('click', () => {
+  const N = !!cur.askName, list = sortedAnswers();
+  const now = new Date().toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  printWith([h('p', { class: 'pr-h', text: cur.title || '작성 목록' }), h('p', { class: 'pr-s', text: fmtDate(cur.date) + ' · 총 ' + list.length + '명 · 출력 ' + now }),
+    h('table', { class: 'pr-t' }, h('thead', {}, h('tr', {}, h('th', { class: 'c', text: '번호' }), N ? h('th', { text: '이름' }) : null, h('th', { text: '답' }), h('th', { class: 'c', text: '시간' }))),
+      h('tbody', {}, ...list.map((a, i) => h('tr', {}, h('td', { class: 'c', text: String(i + 1) }), N ? h('td', { text: a.name || '' }) : null, h('td', { text: a.answer || '' }), h('td', { class: 'c', text: fmtTime(a.at) })))))], '12mm');
+});
+// 엑셀에서 수식으로 읽히지 않도록 = + - @ 로 시작하는 칸 앞에 ' 를 붙입니다
+const csvCell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+$('#csv').addEventListener('click', () => {
+  const N = !!cur.askName;
+  const rows = [['번호'].concat(N ? ['이름'] : [], ['답', '시간'])].concat(sortedAnswers().map((a, i) => [i + 1].concat(N ? [a.name || ''] : [], [a.answer || '', fmtTime(a.at)])));
+  const csv = '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = (cur.title || '작성목록') + '_' + (cur.date || todayStr()) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+/* ---------- 화면 전환 ---------- */
+function route() {
+  if (!user || notStaff) return;
+  const m = location.hash.match(/^#s=([A-Za-z0-9]+)$/);
+  if (m) openSess(m[1]); else { closeSess(); show('home'); }
+}
+addEventListener('hashchange', route);
+</script>
+</body>
+</html>
